@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a0a">
+<title>JLC Fitness IA</title>
+<style>
+  :root {
+    --gold: #d4af37;
+    --gold-light: #f0d78c;
+    --gold-dark: #b8860b;
+    --card: rgba(20,20,25,0.92);
+    --border: rgba(212,175,55,0.35);
+    --text: #f5f5f5;
+    --muted: #a0a0a0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:radial-gradient(ellipse at top,#1a1a2e 0%,#0a0a0a 65%);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+  .header{display:flex;align-items:center;padding:12px 14px 6px}
+  .logo-area{display:flex;align-items:center;gap:10px}
+  .logo-icon,.user-avatar-header{
+    width:44px;height:44px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:14px;color:#000;
+    box-shadow:0 0 16px rgba(212,175,55,.4);overflow:hidden;flex-shrink:0;
+    transition:transform .3s ease;
+  }
+  .logo-icon{background:linear-gradient(135deg,var(--gold),var(--gold-dark))}
+  .user-avatar-header img{width:100%;height:100%;object-fit:cover}
+  .logo-text h1{font-size:1.15rem;font-weight:700;background:linear-gradient(90deg,var(--gold-light),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .logo-text span{font-size:.62rem;color:var(--muted);letter-spacing:.7px}
+
+  /* ROBÔ – IMAGEM OFICIAL */
+  .robot-tip{
+    display:flex;align-items:flex-start;gap:12px;
+    margin:6px 12px 12px;
+    animation: fadeInUp .6s ease;
+  }
+  .robot-img{
+    width:68px;height:68px;
+    border-radius:18px;
+    object-fit:cover;
+    flex-shrink:0;
+    border:2.5px solid var(--gold);
+    box-shadow:0 8px 24px rgba(212,175,55,.4);
+    transition:transform .35s ease, box-shadow .35s ease;
+  }
+  .robot-img:hover{transform:scale(1.06);box-shadow:0 12px 28px rgba(212,175,55,.55)}
+  .tip-bubble{
+    background:rgba(30,30,40,.75);
+    backdrop-filter:blur(14px);
+    border:1px solid var(--border);
+    border-radius:16px 16px 16px 6px;
+    padding:11px 15px;
+    font-size:.83rem;
+    max-width:270px;
+    flex:1;
+    animation: fadeInRight .5s ease .15s both;
+  }
+  .tip-bubble strong{color:var(--gold);display:block;margin-bottom:4px;font-size:.76rem}
+
+  .tips-bar{
+    background:rgba(212,175,55,.1);
+    border:1px solid rgba(212,175,55,.2);
+    border-radius:10px;
+    padding:8px 12px;
+    margin:0 12px 14px;
+    font-size:.7rem;
+    color:var(--muted);
+    text-align:center;
+    animation: fadeIn .7s ease;
+  }
+  .tips-bar strong{color:var(--gold)}
+
+  /* TELAS COM ANIMAÇÃO */
+  .screen{
+    display:none;
+    padding:0 12px 110px;
+    max-width:1100px;
+    margin:0 auto;
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity .4s ease, transform .4s ease;
+  }
+  .screen.active{
+    display:block;
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  .card{
+    background:var(--card);
+    backdrop-filter:blur(16px);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:16px;
+    box-shadow:0 8px 28px rgba(0,0,0,.4);
+    margin-bottom:12px;
+    transition:transform .3s ease, box-shadow .3s ease;
+  }
+  .card:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,0,0,.5)}
+  .card-title{font-size:.92rem;font-weight:600;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:7px;justify-content:space-between}
+
+  /* Home */
+  .home-greeting{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .home-avatar{width:64px;height:64px;border-radius:50%;border:2.5px solid var(--gold);object-fit:cover;background:#222;transition:transform .3s}
+  .home-avatar-placeholder{width:64px;height:64px;border-radius:50%;border:2.5px solid var(--gold);background:linear-gradient(145deg,#2a2a2a,#1a1a1a);display:flex;align-items:center;justify-content:center;font-size:28px}
+  .home-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat-box{
+    background:rgba(0,0,0,.35);
+    border:1px solid rgba(212,175,55,.2);
+    border-radius:12px;
+    padding:12px;
+    text-align:center;
+    transition:transform .25s ease, border-color .25s;
+  }
+  .stat-box:hover{transform:scale(1.03);border-color:var(--gold)}
+  .stat-box span{font-size:.68rem;color:var(--muted);display:block}
+  .stat-box strong{font-size:1.15rem;color:var(--gold-light)}
+
+  /* Profile */
+  .profile-header{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:14px}
+  .avatar-wrap{position:relative;width:96px;height:96px}
+  .avatar,.avatar-placeholder{width:96px;height:96px;border-radius:50%;border:3px solid var(--gold);object-fit:cover}
+  .avatar-placeholder{background:linear-gradient(145deg,#2a2a2a,#1a1a1a);display:flex;align-items:center;justify-content:center;font-size:40px;color:#555}
+  .btn-photo{position:absolute;bottom:-2px;right:-6px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border:none;color:#000;font-size:.62rem;font-weight:700;padding:5px 9px;border-radius:14px;cursor:pointer}
+  .btn-photo input{display:none}
+
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  @media(max-width:520px){.form-grid{grid-template-columns:1fr}}
+  .form-group{display:flex;flex-direction:column;gap:3px}
+  .form-group.full{grid-column:1/-1}
+  label{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+  input,select,textarea{background:rgba(0,0,0,.4);border:1px solid rgba(212,175,55,.25);border-radius:9px;padding:9px 11px;color:var(--text);font-size:.88rem;outline:none;width:100%;transition:border-color .25s}
+  input:focus,textarea:focus{border-color:var(--gold)}
+  textarea{resize:vertical;min-height:70px}
+
+  .sex-group,.level-group,.obj-group,.days-group,.tipo-treino{display:flex;flex-wrap:wrap;gap:6px}
+  .sex-btn,.chip{padding:6px 11px;background:rgba(0,0,0,.4);border:1px solid rgba(212,175,55,.25);border-radius:16px;font-size:.75rem;color:var(--muted);cursor:pointer;user-select:none;transition:all .2s}
+  .sex-btn.active,.chip.active{background:linear-gradient(135deg,rgba(212,175,55,.28),rgba(184,134,11,.18));border-color:var(--gold);color:var(--gold-light)}
+
+  .orientation-box{background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.2);border-radius:9px;padding:9px;font-size:.75rem;color:var(--muted);margin-top:12px}
+  .orientation-box strong{color:var(--gold)}
+
+  .calc-box{background:rgba(0,0,0,.3);border:1px solid rgba(212,175,55,.2);border-radius:10px;padding:10px;margin-top:12px;font-size:.8rem}
+  .calc-box div{display:flex;justify-content:space-between;padding:3px 0}
+  .calc-box span{color:var(--muted)}
+  .calc-box strong{color:var(--gold-light)}
+
+  .actions{display:flex;gap:7px;margin-top:14px;flex-wrap:wrap}
+  .btn{flex:1;min-width:85px;padding:10px 12px;border:none;border-radius:10px;font-weight:600;font-size:.82rem;cursor:pointer;transition:transform .15s, box-shadow .2s}
+  .btn:active{transform:scale(.96)}
+  .btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#000;box-shadow:0 4px 16px rgba(212,175,55,.35)}
+  .btn-secondary{background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.12)}
+  .btn-danger{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.3)}
+  .btn-sm{padding:7px 10px;font-size:.75rem;flex:none}
+
+  .item-list{display:flex;flex-direction:column;gap:8px}
+  .list-item{background:rgba(0,0,0,.35);border:1px solid rgba(212,175,55,.2);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;transition:transform .2s}
+  .list-item:hover{transform:translateX(4px)}
+  .list-item-info h4{font-size:.9rem;color:var(--gold-light);margin-bottom:3px}
+  .list-item-info p{font-size:.75rem;color:var(--muted)}
+  .list-actions{display:flex;gap:6px}
+
+  .health-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+  .health-item:last-child{border-bottom:none}
+  .health-icon{width:32px;height:32px;border-radius:8px;background:rgba(212,175,55,.15);display:flex;align-items:center;justify-content:center;font-size:15px}
+  .health-info span{font-size:.68rem;color:var(--muted);display:block}
+  .health-info strong{font-size:.92rem}
+  .progress-bar{height:5px;background:rgba(255,255,255,.08);border-radius:3px;margin-top:4px;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-light));border-radius:3px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+
+  .chart-container{height:120px;margin-top:8px;overflow:hidden}
+  .chart-svg{width:100%;height:100%;animation: drawLine 1.4s ease forwards}
+
+  .macro-wrap{display:flex;align-items:center;gap:12px;margin-top:8px}
+  .pie{width:76px;height:76px;border-radius:50%;background:conic-gradient(#f0d78c 0% 40%,#d4af37 40% 65%,#a0a0a0 65% 100%);position:relative;flex-shrink:0;transition:transform .4s}
+  .pie:hover{transform:scale(1.08)}
+  .pie::after{content:'';position:absolute;inset:15px;background:var(--card);border-radius:50%}
+  .macro-legend{font-size:.75rem;display:flex;flex-direction:column;gap:4px}
+  .macro-legend div{display:flex;align-items:center;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%}
+
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:200;display:none;align-items:center;justify-content:center;padding:16px;opacity:0;transition:opacity .3s}
+  .modal-overlay.show{display:flex;opacity:1}
+  .modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto;transform:scale(.92);transition:transform .3s cubic-bezier(.34,1.4,.64,1)}
+  .modal-overlay.show .modal{transform:scale(1)}
+
+  .bottom-nav{
+    position:fixed;bottom:0;left:0;right:0;
+    background:rgba(10,10,15,.97);
+    backdrop-filter:blur(18px);
+    border-top:1px solid var(--border);
+    display:flex;justify-content:space-around;
+    padding:8px 0 16px;z-index:100;
+  }
+  .nav-item{
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    color:var(--muted);font-size:.6rem;cursor:pointer;
+    padding:5px 8px;border-radius:12px;
+    transition:color .25s, transform .25s, background .25s;
+  }
+  .nav-item span{font-size:1.25rem;transition:transform .25s}
+  .nav-item.active{color:var(--gold)}
+  .nav-item.active span{transform:scale(1.15)}
+  .nav-item:active{transform:scale(.92)}
+
+  .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-90px);background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#000;padding:11px 22px;border-radius:28px;font-weight:600;font-size:.85rem;z-index:999;transition:transform .4s cubic-bezier(.34,1.56,.64,1);box-shadow:0 10px 28px rgba(212,175,55,.45)}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  .water-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .water-btns button{flex:1;min-width:70px}
+
+  /* Animações */
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeInRight{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes drawLine{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo-area">
+    <div class="logo-icon" id="headerLogo">JLC</div>
+    <div class="user-avatar-header" id="headerAvatar" style="display:none"></div>
+    <div class="logo-text">
+      <h1>JLC Fitness IA</h1>
+      <span>SEU TREINADOR INTELIGENTE</span>
+    </div>
+  </div>
+</header>
+
+<!-- ROBÔ COM IMAGEM OFICIAL -->
+<div class="robot-tip">
+  <img src="robot-jlc.png" alt="JLC Fitness IA" class="robot-img" id="robotImg">
+  <div class="tip-bubble">
+    <strong>Dica do Robô (hoje):</strong>
+    <span id="robotTip">Carregando dica inteligente...</span>
+  </div>
+</div>
+
+<div class="tips-bar"><strong>DICAS E ORIENTAÇÕES</strong> • CONSISTÊNCIA • SAÚDE • RESULTADOS</div>
+
+<!-- HOME -->
+<section id="screen-home" class="screen">
+  <div class="card">
+    <div class="home-greeting">
+      <div id="homeAvatarWrap">
+        <div class="home-avatar-placeholder" id="homeAvatarPh">👤</div>
+        <img class="home-avatar" id="homeAvatar" style="display:none" alt="Foto">
+      </div>
+      <div>
+        <div style="font-size:.8rem;color:var(--muted)">Olá,</div>
+        <div style="font-size:1.2rem;font-weight:700;color:var(--gold-light)" id="homeNome">Usuário</div>
+        <div style="font-size:.75rem;color:var(--muted)" id="homeObjetivo">Objetivo: —</div>
+      </div>
+    </div>
+    <div class="home-stats">
+      <div class="stat-box"><span>TREINO HOJE</span><strong id="homeTreino">—</strong></div>
+      <div class="stat-box"><span>CALORIAS</span><strong id="homeCal">0 kcal</strong></div>
+      <div class="stat-box"><span>PESO ATUAL</span><strong id="homePeso">— kg</strong></div>
+      <div class="stat-box"><span>STREAK</span><strong id="homeStreak">0 dias</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💧 Água Hoje</div>
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <strong id="aguaAtual" style="font-size:1.3rem;color:var(--gold-light)">0 ml</strong>
+      <span style="color:var(--muted);font-size:.8rem">Meta: <span id="aguaMeta">3000</span> ml</span>
+    </div>
+    <div class="progress-bar" style="margin-top:8px"><div class="progress-fill" id="aguaBar" style="width:0%"></div></div>
+    <div class="water-btns">
+      <button class="btn btn-secondary btn-sm" onclick="addAgua(200)">+200ml</button>
+      <button class="btn btn-secondary btn-sm" onclick="addAgua(300)">+300ml</button>
+      <button class="btn btn-secondary btn-sm" onclick="addAgua(500)">+500ml</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📈 Evolução Semanal (Peso)</div>
+    <div class="chart-container">
+      <svg class="chart-svg" viewBox="0 0 300 110" preserveAspectRatio="none">
+        <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d4af37" stop-opacity=".35"/><stop offset="100%" stop-color="#d4af37" stop-opacity="0"/></linearGradient></defs>
+        <polyline fill="url(#g1)" stroke="none" points="0,90 50,75 100,80 150,60 200,55 250,40 300,30"/>
+        <polyline fill="none" stroke="#d4af37" stroke-width="2.5" stroke-dasharray="400" stroke-dashoffset="400" points="0,90 50,75 100,80 150,60 200,55 250,40 300,30"/>
+        <circle cx="300" cy="30" r="4" fill="#f0d78c"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- TREINOS -->
+<section id="screen-treinos" class="screen">
+  <div class="card">
+    <div class="card-title">
+      <span>🏋️ Meus Treinos</span>
+      <button class="btn btn-primary btn-sm" onclick="abrirModalTreino()">+ Adicionar</button>
+    </div>
+    <div class="item-list" id="listaTreinos"></div>
+    <div id="emptyTreinos" style="text-align:center;color:var(--muted);padding:20px;font-size:.85rem">Nenhum treino cadastrado ainda.</div>
+  </div>
+</section>
+
+<!-- NUTRIÇÃO -->
+<section id="screen-nutricao" class="screen">
+  <div class="card">
+    <div class="card-title">
+      <span>🍴 Alimentação</span>
+      <button class="btn btn-primary btn-sm" onclick="abrirModalAlimento()">+ Adicionar</button>
+    </div>
+    <div class="item-list" id="listaAlimentos"></div>
+    <div id="emptyAlimentos" style="text-align:center;color:var(--muted);padding:20px;font-size:.85rem">Nenhum alimento registrado hoje.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">🥗 Macros do Dia (automático)</div>
+    <div class="macro-wrap">
+      <div class="pie" id="macroPie"></div>
+      <div class="macro-legend">
+        <div><span class="dot" style="background:#f0d78c"></span> Proteína <span id="macroP">0g</span></div>
+        <div><span class="dot" style="background:#d4af37"></span> Carbo <span id="macroC">0g</span></div>
+        <div><span class="dot" style="background:#a0a0a0"></span> Gordura <span id="macroG">0g</span></div>
+        <div style="margin-top:6px;color:var(--gold-light)"><strong id="macroTotal">0 kcal</strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EVOLUÇÃO -->
+<section id="screen-evolucao" class="screen">
+  <div class="card">
+    <div class="card-title">📈 Evolução Corporal • Peso</div>
+    <div class="chart-container" style="height:160px">
+      <svg class="chart-svg" viewBox="0 0 300 150" preserveAspectRatio="none">
+        <defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d4af37" stop-opacity=".4"/><stop offset="100%" stop-color="#d4af37" stop-opacity="0"/></linearGradient></defs>
+        <polyline fill="url(#g2)" stroke="none" points="0,130 40,115 80,120 120,95 160,100 200,75 240,70 280,45 300,35"/>
+        <polyline fill="none" stroke="#d4af37" stroke-width="2.5" stroke-dasharray="500" stroke-dashoffset="500" points="0,130 40,115 80,120 120,95 160,100 200,75 240,70 280,45 300,35"/>
+        <circle cx="300" cy="35" r="4" fill="#f0d78c"/>
+      </svg>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">📊 Resumo Automático</div>
+    <div class="home-stats">
+      <div class="stat-box"><span>PESO ATUAL</span><strong id="evoAtual">—</strong></div>
+      <div class="stat-box"><span>PESO DESEJADO</span><strong id="evoDes">—</strong></div>
+      <div class="stat-box"><span>DIFERENÇA</span><strong id="evoDiff">—</strong></div>
+      <div class="stat-box"><span>IMC</span><strong id="evoIMC">—</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTA -->
+<section id="screen-conta" class="screen active">
+  <div class="card">
+    <div class="card-title">👤 PERFIL DO USUÁRIO</div>
+    <div class="profile-header">
+      <div class="avatar-wrap">
+        <div class="avatar-placeholder" id="avatarDisplay">👤</div>
+        <img id="avatarImg" class="avatar" style="display:none" alt="Foto">
+        <label class="btn-photo">📷 TROCAR FOTO<input type="file" id="photoInput" accept="image/*"></label>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group full"><label>Nome Completo</label><input type="text" id="nome" placeholder="Seu nome" oninput="calcularTudo()"></div>
+      <div class="form-group full"><label>Sexo</label>
+        <div class="sex-group">
+          <div class="sex-btn active" data-sex="Masculino">Masculino</div>
+          <div class="sex-btn" data-sex="Feminino">Feminino</div>
+          <div class="sex-btn" data-sex="Outro">Outro</div>
+        </div>
+      </div>
+      <div class="form-group"><label>Data Nasc. (DD/MM/AAAA)</label><input type="text" id="nascimento" placeholder="01/04/1990" maxlength="10" inputmode="numeric"></div>
+      <div class="form-group"><label>Idade (automático)</label><input type="number" id="idade" readonly></div>
+      <div class="form-group"><label>Altura (cm)</label><input type="number" id="altura" placeholder="177" oninput="calcularTudo()"></div>
+      <div class="form-group"><label>Peso Atual (kg)</label><input type="number" id="pesoAtual" placeholder="89" step="0.1" oninput="calcularTudo()"></div>
+      <div class="form-group"><label>Peso Desejado (kg)</label><input type="number" id="pesoDesejado" placeholder="81" step="0.1" oninput="calcularTudo()"></div>
+      <div class="form-group"><label>% Gordura</label><input type="number" id="gordura" placeholder="18" step="0.1" oninput="calcularTudo()"></div>
+      <div class="form-group"><label>Massa Muscular (kg)</label><input type="number" id="massa" placeholder="35" step="0.1"></div>
+      <div class="form-group"><label>Nível</label>
+        <div class="level-group">
+          <div class="chip" data-level="Iniciante">Iniciante</div>
+          <div class="chip active" data-level="Intermediário">Intermediário</div>
+          <div class="chip" data-level="Avançado">Avançado</div>
+        </div>
+      </div>
+      <div class="form-group full"><label>Objetivos</label>
+        <div class="obj-group">
+          <div class="chip" data-obj="Emagrecer">Emagrecer</div>
+          <div class="chip" data-obj="Ganhar Massa">Ganhar Massa</div>
+          <div class="chip" data-obj="Definição">Definição</div>
+          <div class="chip" data-obj="Condicionamento">Condicionamento</div>
+          <div class="chip active" data-obj="Hipertrofia">Hipertrofia</div>
+          <div class="chip" data-obj="Resistência">Resistência</div>
+          <div class="chip" data-obj="Saúde">Saúde</div>
+          <div class="chip" data-obj="Performance">Performance</div>
+        </div>
+      </div>
+      <div class="form-group full"><label>Dias Disponíveis</label>
+        <div class="days-group">
+          <div class="chip" data-day="Seg">Seg</div><div class="chip" data-day="Ter">Ter</div>
+          <div class="chip" data-day="Qua">Qua</div><div class="chip" data-day="Qui">Qui</div>
+          <div class="chip" data-day="Sex">Sex</div><div class="chip" data-day="Sáb">Sáb</div>
+          <div class="chip" data-day="Dom">Dom</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="calc-box" id="calcBox">
+      <div><span>IMC</span><strong id="calcIMC">—</strong></div>
+      <div><span>Peso Ideal (aprox.)</span><strong id="calcIdeal">—</strong></div>
+      <div><span>TMB (Taxa Metabólica)</span><strong id="calcTMB">—</strong></div>
+      <div><span>Calorias diárias sugeridas</span><strong id="calcCal">—</strong></div>
+      <div><span>Água recomendada</span><strong id="calcAgua">—</strong></div>
+    </div>
+
+    <div class="orientation-box"><strong>Orientação:</strong> Todos os cálculos são feitos automaticamente ao digitar os dados.</div>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="salvarPerfil()">SALVAR PERFIL</button>
+      <button class="btn btn-secondary" onclick="cancelarEdicao()">CANCELAR</button>
+      <button class="btn btn-danger" onclick="excluirPerfil()">EXCLUIR</button>
+    </div>
+  </div>
+</section>
+
+<!-- MODAIS -->
+<div class="modal-overlay" id="modalTreino">
+  <div class="modal">
+    <div class="card-title" id="modalTreinoTitulo">Novo Treino</div>
+    <input type="hidden" id="treinoId">
+    <div class="form-group" style="margin-bottom:10px"><label>Nome do Treino</label><input type="text" id="treinoNome" placeholder="Ex: Treino A - Peito"></div>
+    <div class="form-group" style="margin-bottom:10px"><label>Tipo</label>
+      <div class="tipo-treino">
+        <div class="chip active" data-tipo="ABC">ABC</div>
+        <div class="chip" data-tipo="ABCD">ABCD</div>
+        <div class="chip" data-tipo="Push Pull Legs">Push Pull Legs</div>
+        <div class="chip" data-tipo="Upper Lower">Upper Lower</div>
+        <div class="chip" data-tipo="Full Body">Full Body</div>
+        <div class="chip" data-tipo="Personalizado">Personalizado</div>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:10px"><label>Exercícios / Observações</label><textarea id="treinoDesc" placeholder="Ex: Supino 4x10..."></textarea></div>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="salvarTreino()">Salvar</button>
+      <button class="btn btn-secondary" onclick="fecharModal('modalTreino')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalAlimento">
+  <div class="modal">
+    <div class="card-title" id="modalAlimentoTitulo">Novo Alimento</div>
+    <input type="hidden" id="alimentoId">
+    <div class="form-group" style="margin-bottom:10px"><label>Nome</label><input type="text" id="alimentoNome" placeholder="Ex: Frango grelhado"></div>
+    <div class="form-grid" style="margin-bottom:10px">
+      <div class="form-group"><label>Calorias</label><input type="number" id="alimentoCal" placeholder="250"></div>
+      <div class="form-group"><label>Proteína (g)</label><input type="number" id="alimentoP" placeholder="30" step="0.1"></div>
+      <div class="form-group"><label>Carbo (g)</label><input type="number" id="alimentoC" placeholder="5" step="0.1"></div>
+      <div class="form-group"><label>Gordura (g)</label><input type="number" id="alimentoG" placeholder="8" step="0.1"></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="salvarAlimento()">Salvar</button>
+      <button class="btn btn-secondary" onclick="fecharModal('modalAlimento')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <div class="nav-item" data-screen="home" onclick="navegar('home')"><span>🏠</span>Home</div>
+  <div class="nav-item" data-screen="treinos" onclick="navegar('treinos')"><span>🏋️</span>Treinos</div>
+  <div class="nav-item" data-screen="nutricao" onclick="navegar('nutricao')"><span>🍴</span>Nutrição</div>
+  <div class="nav-item" data-screen="evolucao" onclick="navegar('evolucao')"><span>📈</span>Evolução</div>
+  <div class="nav-item active" data-screen="conta" onclick="navegar('conta')"><span>👤</span>Conta</div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== DADOS ===== */
+let perfil = JSON.parse(localStorage.getItem('jlc_perfil')) || null;
+let treinos = JSON.parse(localStorage.getItem('jlc_treinos')) || [];
+let alimentos = JSON.parse(localStorage.getItem('jlc_alimentos')) || [];
+let agua = parseInt(localStorage.getItem('jlc_agua')) || 0;
+let sexoSelecionado = 'Masculino', nivelSelecionado = 'Intermediário';
+let objetivosSelecionados = ['Hipertrofia'], diasSelecionados = [];
+let tipoTreinoSel = 'ABC';
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Garante que a imagem do robô carregue
+  const robot = document.getElementById('robotImg');
+  robot.onerror = function() {
+    this.src = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9IiMxYTFhMmUiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjI4IiByPSIxOCIgZmlsbD0iI2U4ZThlOCIvPjx0ZXh0IHg9IjMyIiB5PSI1NCIgZm9udC1zaXplPSIxMCIgZmlsbD0iI2Q0YWYzNyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SkxDPC90ZXh0Pjwvc3ZnPg==';
+  };
+
+  if (perfil) carregarPerfil();
+  renderTreinos();
+  renderAlimentos();
+  atualizarAgua();
+  atualizarHome();
+  carregarDicaDiaria();
+});
+
+/* ===== NAVEGAÇÃO DINÂMICA ===== */
+function navegar(tela) {
+  const current = document.querySelector('.screen.active');
+  if (current) {
+    current.style.opacity = '0';
+    current.style.transform = 'translateY(12px)';
+    setTimeout(() => {
+      current.classList.remove('active');
+      current.style.opacity = '';
+      current.style.transform = '';
+      
+      const target = document.getElementById('screen-' + tela);
+      target.classList.add('active');
+      
+      // Força reflow para animação
+      void target.offsetWidth;
+      target.style.opacity = '1';
+      target.style.transform = 'translateY(0)';
+    }, 180);
+  }
+
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector(`.nav-item[data-screen="${tela}"]`).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+
+  if (tela === 'home') atualizarHome();
+  if (tela === 'evolucao') atualizarEvolucao();
+}
+
+/* ===== FOTO ===== */
+document.getElementById('photoInput').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    document.getElementById('avatarImg').src = ev.target.result;
+    document.getElementById('avatarImg').style.display = 'block';
+    document.getElementById('avatarDisplay').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+});
+
+/* ===== CONTROLES ===== */
+document.querySelectorAll('.sex-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.sex-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    sexoSelecionado = btn.dataset.sex;
+    calcularTudo();
+  };
+});
+document.querySelectorAll('[data-level]').forEach(chip => {
+  chip.onclick = () => {
+    document.querySelectorAll('[data-level]').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    nivelSelecionado = chip.dataset.level;
+  };
+});
+document.querySelectorAll('[data-obj]').forEach(chip => {
+  chip.onclick = () => {
+    chip.classList.toggle('active');
+    const v = chip.dataset.obj;
+    if (chip.classList.contains('active')) { if (!objetivosSelecionados.includes(v)) objetivosSelecionados.push(v); }
+    else objetivosSelecionados = objetivosSelecionados.filter(o => o !== v);
+  };
+});
+document.querySelectorAll('[data-day]').forEach(chip => {
+  chip.onclick = () => {
+    chip.classList.toggle('active');
+    const v = chip.dataset.day;
+    if (chip.classList.contains('active')) { if (!diasSelecionados.includes(v)) diasSelecionados.push(v); }
+    else diasSelecionados = diasSelecionados.filter(d => d !== v);
+  };
+});
+document.querySelectorAll('[data-tipo]').forEach(c => {
+  c.onclick = () => {
+    document.querySelectorAll('[data-tipo]').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+    tipoTreinoSel = c.dataset.tipo;
+  };
+});
+
+/* DATA + CÁLCULOS */
+const nascInput = document.getElementById('nascimento');
+nascInput.addEventListener('input', function() {
+  let v = this.value.replace(/\D/g,'');
+  if (v.length > 8) v = v.slice(0,8);
+  if (v.length >= 5) this.value = v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4);
+  else if (v.length >= 3) this.value = v.slice(0,2)+'/'+v.slice(2);
+  else this.value = v;
+  calcularTudo();
+});
+
+function calcularTudo() {
+  const altura = parseFloat(document.getElementById('altura').value) || 0;
+  const peso = parseFloat(document.getElementById('pesoAtual').value) || 0;
+  const idadeVal = document.getElementById('idade').value;
+
+  const val = nascInput.value;
+  if (val.length === 10) {
+    const [d,m,a] = val.split('/').map(Number);
+    const data = new Date(a, m-1, d);
+    if (!isNaN(data) && data.getDate() === d) {
+      const hoje = new Date();
+      let idade = hoje.getFullYear() - a;
+      if (hoje.getMonth() < m-1 || (hoje.getMonth() === m-1 && hoje.getDate() < d)) idade--;
+      document.getElementById('idade').value = idade > 0 ? idade : '';
+    }
+  }
+
+  const idade = parseInt(document.getElementById('idade').value) || 25;
+
+  let imc = '—';
+  if (altura > 0 && peso > 0) {
+    const h = altura / 100;
+    imc = (peso / (h * h)).toFixed(1);
+  }
+  document.getElementById('calcIMC').textContent = imc;
+
+  let ideal = '—';
+  if (altura > 0) {
+    const base = sexoSelecionado === 'Feminino' ? 45.5 : 50;
+    ideal = (base + 0.9 * (altura - 152)).toFixed(1) + ' kg';
+  }
+  document.getElementById('calcIdeal').textContent = ideal;
+
+  let tmb = '—';
+  if (peso > 0 && altura > 0 && idade > 0) {
+    if (sexoSelecionado === 'Feminino') {
+      tmb = Math.round(655 + (9.6 * peso) + (1.8 * altura) - (4.7 * idade));
+    } else {
+      tmb = Math.round(66 + (13.7 * peso) + (5 * altura) - (6.8 * idade));
+    }
+  }
+  document.getElementById('calcTMB').textContent = tmb !== '—' ? tmb + ' kcal' : '—';
+
+  let cal = '—';
+  if (tmb !== '—') cal = Math.round(tmb * 1.55) + ' kcal';
+  document.getElementById('calcCal').textContent = cal;
+
+  let aguaRec = '—';
+  if (peso > 0) {
+    aguaRec = Math.round(peso * 35) + ' ml';
+    document.getElementById('aguaMeta').textContent = Math.round(peso * 35);
+  }
+  document.getElementById('calcAgua').textContent = aguaRec;
+}
+
+function salvarPerfil() {
+  const nome = document.getElementById('nome').value.trim();
+  if (!nome) return showToast('Preencha o nome');
+  perfil = {
+    nome, sexo: sexoSelecionado,
+    nascimento: nascInput.value, idade: document.getElementById('idade').value,
+    altura: document.getElementById('altura').value,
+    pesoAtual: document.getElementById('pesoAtual').value,
+    pesoDesejado: document.getElementById('pesoDesejado').value,
+    gordura: document.getElementById('gordura').value,
+    massa: document.getElementById('massa').value,
+    nivel: nivelSelecionado, objetivos: [...objetivosSelecionados], dias: [...diasSelecionados],
+    foto: document.getElementById('avatarImg').src || null,
+    atualizado: new Date().toISOString()
+  };
+  localStorage.setItem('jlc_perfil', JSON.stringify(perfil));
+  showToast('Perfil salvo! 💪');
+  atualizarHome();
+  atualizarHeaderFoto();
+  calcularTudo();
+}
+
+function carregarPerfil() {
+  if (!perfil) return;
+  document.getElementById('nome').value = perfil.nome || '';
+  nascInput.value = perfil.nascimento || '';
+  document.getElementById('idade').value = perfil.idade || '';
+  document.getElementById('altura').value = perfil.altura || '';
+  document.getElementById('pesoAtual').value = perfil.pesoAtual || '';
+  document.getElementById('pesoDesejado').value = perfil.pesoDesejado || '';
+  document.getElementById('gordura').value = perfil.gordura || '';
+  document.getElementById('massa').value = perfil.massa || '';
+  document.querySelectorAll('.sex-btn').forEach(b => b.classList.toggle('active', b.dataset.sex === perfil.sexo));
+  sexoSelecionado = perfil.sexo || 'Masculino';
+  document.querySelectorAll('[data-level]').forEach(c => c.classList.toggle('active', c.dataset.level === perfil.nivel));
+  nivelSelecionado = perfil.nivel || 'Intermediário';
+  objetivosSelecionados = perfil.objetivos || [];
+  document.querySelectorAll('[data-obj]').forEach(c => c.classList.toggle('active', objetivosSelecionados.includes(c.dataset.obj)));
+  diasSelecionados = perfil.dias || [];
+  document.querySelectorAll('[data-day]').forEach(c => c.classList.toggle('active', diasSelecionados.includes(c.dataset.day)));
+  if (perfil.foto) {
+    document.getElementById('avatarImg').src = perfil.foto;
+    document.getElementById('avatarImg').style.display = 'block';
+    document.getElementById('avatarDisplay').style.display = 'none';
+  }
+  atualizarHeaderFoto();
+  calcularTudo();
+}
+
+function cancelarEdicao() { if (perfil) carregarPerfil(); else location.reload(); showToast('Cancelado'); }
+function excluirPerfil() {
+  if (!confirm('Excluir perfil?')) return;
+  localStorage.removeItem('jlc_perfil');
+  perfil = null; location.reload();
+}
+
+function atualizarHeaderFoto() {
+  const logo = document.getElementById('headerLogo');
+  const av = document.getElementById('headerAvatar');
+  if (perfil && perfil.foto) {
+    logo.style.display = 'none';
+    av.style.display = 'flex';
+    av.innerHTML = `<img src="${perfil.foto}" alt="Foto">`;
+  } else {
+    logo.style.display = 'flex';
+    av.style.display = 'none';
+  }
+}
+
+function atualizarHome() {
+  document.getElementById('homeNome').textContent = (perfil?.nome || 'Usuário').split(' ')[0];
+  document.getElementById('homeObjetivo').textContent = 'Objetivo: ' + (perfil?.objetivos?.[0] || '—');
+  document.getElementById('homePeso').textContent = (perfil?.pesoAtual || '—') + ' kg';
+  document.getElementById('homeTreino').textContent = treinos.length ? treinos[0].nome : '—';
+  const totalCal = alimentos.reduce((s,a)=>s+(+a.cal||0),0);
+  document.getElementById('homeCal').textContent = totalCal + ' kcal';
+  document.getElementById('homeStreak').textContent = (localStorage.getItem('jlc_streak') || 0) + ' dias';
+
+  const ph = document.getElementById('homeAvatarPh');
+  const img = document.getElementById('homeAvatar');
+  if (perfil?.foto) {
+    img.src = perfil.foto; img.style.display = 'block'; ph.style.display = 'none';
+  } else {
+    img.style.display = 'none'; ph.style.display = 'flex';
+  }
+}
+
+function atualizarEvolucao() {
+  document.getElementById('evoAtual').textContent = (perfil?.pesoAtual || '—') + ' kg';
+  document.getElementById('evoDes').textContent = (perfil?.pesoDesejado || '—') + ' kg';
+  const diff = (perfil?.pesoAtual && perfil?.pesoDesejado) ? (perfil.pesoAtual - perfil.pesoDesejado).toFixed(1) : '—';
+  document.getElementById('evoDiff').textContent = diff + (diff !== '—' ? ' kg' : '');
+  const altura = parseFloat(perfil?.altura) || 0;
+  const peso = parseFloat(perfil?.pesoAtual) || 0;
+  let imc = '—';
+  if (altura && peso) imc = (peso / ((altura/100)**2)).toFixed(1);
+  document.getElementById('evoIMC').textContent = imc;
+}
+
+/* TREINOS / ALIMENTOS / ÁGUA (mesmos do código anterior) */
+function abrirModalTreino(id = null) {
+  document.getElementById('treinoId').value = id || '';
+  document.getElementById('modalTreinoTitulo').textContent = id ? 'Editar Treino' : 'Novo Treino';
+  if (id) {
+    const t = treinos.find(x => x.id === id);
+    if (t) {
+      document.getElementById('treinoNome').value = t.nome;
+      document.getElementById('treinoDesc').value = t.desc || '';
+      tipoTreinoSel = t.tipo || 'ABC';
+      document.querySelectorAll('[data-tipo]').forEach(c => c.classList.toggle('active', c.dataset.tipo === tipoTreinoSel));
+    }
+  } else {
+    document.getElementById('treinoNome').value = '';
+    document.getElementById('treinoDesc').value = '';
+  }
+  document.getElementById('modalTreino').classList.add('show');
+}
+function salvarTreino() {
+  const nome = document.getElementById('treinoNome').value.trim();
+  if (!nome) return showToast('Digite o nome do treino');
+  const id = document.getElementById('treinoId').value;
+  const desc = document.getElementById('treinoDesc').value;
+  if (id) {
+    const idx = treinos.findIndex(t => t.id === id);
+    if (idx >= 0) treinos[idx] = { ...treinos[idx], nome, tipo: tipoTreinoSel, desc };
+  } else {
+    treinos.push({ id: Date.now().toString(), nome, tipo: tipoTreinoSel, desc, criado: new Date().toISOString() });
+  }
+  localStorage.setItem('jlc_treinos', JSON.stringify(treinos));
+  renderTreinos();
+  fecharModal('modalTreino');
+  showToast('Treino salvo!');
+  atualizarHome();
+}
+function excluirTreino(id) {
+  if (!confirm('Excluir este treino?')) return;
+  treinos = treinos.filter(t => t.id !== id);
+  localStorage.setItem('jlc_treinos', JSON.stringify(treinos));
+  renderTreinos();
+  showToast('Treino excluído');
+  atualizarHome();
+}
+function renderTreinos() {
+  const lista = document.getElementById('listaTreinos');
+  const empty = document.getElementById('emptyTreinos');
+  lista.innerHTML = '';
+  if (!treinos.length) { empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  treinos.forEach(t => {
+    lista.innerHTML += `<div class="list-item"><div class="list-item-info"><h4>\( {t.nome}</h4><p> \){t.tipo}\( {t.desc ? ' • '+t.desc.slice(0,35)+(t.desc.length>35?'...':'') : ''}</p></div><div class="list-actions"><button class="btn btn-secondary btn-sm" onclick="abrirModalTreino(' \){t.id}')">Editar</button><button class="btn btn-danger btn-sm" onclick="excluirTreino('${t.id}')">Excluir</button></div></div>`;
+  });
+}
+
+function abrirModalAlimento(id = null) {
+  document.getElementById('alimentoId').value = id || '';
+  document.getElementById('modalAlimentoTitulo').textContent = id ? 'Editar Alimento' : 'Novo Alimento';
+  if (id) {
+    const a = alimentos.find(x => x.id === id);
+    if (a) {
+      document.getElementById('alimentoNome').value = a.nome;
+      document.getElementById('alimentoCal').value = a.cal || '';
+      document.getElementById('alimentoP').value = a.p || '';
+      document.getElementById('alimentoC').value = a.c || '';
+      document.getElementById('alimentoG').value = a.g || '';
+    }
+  } else {
+    ['alimentoNome','alimentoCal','alimentoP','alimentoC','alimentoG'].forEach(id => document.getElementById(id).value = '');
+  }
+  document.getElementById('modalAlimento').classList.add('show');
+}
+function salvarAlimento() {
+  const nome = document.getElementById('alimentoNome').value.trim();
+  if (!nome) return showToast('Digite o nome');
+  const id = document.getElementById('alimentoId').value;
+  const item = {
+    id: id || Date.now().toString(),
+    nome,
+    cal: +document.getElementById('alimentoCal').value || 0,
+    p: +document.getElementById('alimentoP').value || 0,
+    c: +document.getElementById('alimentoC').value || 0,
+    g: +document.getElementById('alimentoG').value || 0
+  };
+  if (id) {
+    const idx = alimentos.findIndex(a => a.id === id);
+    if (idx >= 0) alimentos[idx] = item;
+  } else alimentos.push(item);
+  localStorage.setItem('jlc_alimentos', JSON.stringify(alimentos));
+  renderAlimentos();
+  fecharModal('modalAlimento');
+  showToast('Alimento salvo!');
+  atualizarHome();
+}
+function excluirAlimento(id) {
+  if (!confirm('Excluir este item?')) return;
+  alimentos = alimentos.filter(a => a.id !== id);
+  localStorage.setItem('jlc_alimentos', JSON.stringify(alimentos));
+  renderAlimentos();
+  showToast('Excluído');
+  atualizarHome();
+}
+function renderAlimentos() {
+  const lista = document.getElementById('listaAlimentos');
+  const empty = document.getElementById('emptyAlimentos');
+  lista.innerHTML = '';
+  if (!alimentos.length) { empty.style.display = 'block'; atualizarMacros(); return; }
+  empty.style.display = 'none';
+  alimentos.forEach(a => {
+    lista.innerHTML += `<div class="list-item"><div class="list-item-info"><h4>\( {a.nome}</h4><p> \){a.cal} kcal • P ${a.p}g • C ${a.c}g • G \( {a.g}g</p></div><div class="list-actions"><button class="btn btn-secondary btn-sm" onclick="abrirModalAlimento(' \){a.id}')">Editar</button><button class="btn btn-danger btn-sm" onclick="excluirAlimento('${a.id}')">Excluir</button></div></div>`;
+  });
+  atualizarMacros();
+}
+function atualizarMacros() {
+  const p = alimentos.reduce((s,a)=>s+(+a.p||0),0);
+  const c = alimentos.reduce((s,a)=>s+(+a.c||0),0);
+  const g = alimentos.reduce((s,a)=>s+(+a.g||0),0);
+  const total = alimentos.reduce((s,a)=>s+(+a.cal||0),0);
+  document.getElementById('macroP').textContent = p.toFixed(0) + 'g';
+  document.getElementById('macroC').textContent = c.toFixed(0) + 'g';
+  document.getElementById('macroG').textContent = g.toFixed(0) + 'g';
+  document.getElementById('macroTotal').textContent = total + ' kcal';
+}
+
+function addAgua(ml) {
+  agua += ml;
+  localStorage.setItem('jlc_agua', agua);
+  atualizarAgua();
+  showToast(`+${ml}ml de água`);
+}
+function atualizarAgua() {
+  document.getElementById('aguaAtual').textContent = agua + ' ml';
+  const meta = parseInt(document.getElementById('aguaMeta').textContent) || 3000;
+  const pct = Math.min(100, (agua / meta) * 100);
+  document.getElementById('aguaBar').style.width = pct + '%';
+}
+
+function fecharModal(id) { document.getElementById(id).classList.remove('show'); }
+
+async function carregarDicaDiaria() {
+  const hoje = new Date().toDateString();
+  const salva = localStorage.getItem('jlc_dica_dia');
+  const dicaSalva = localStorage.getItem('jlc_dica_texto');
+
+  if (salva === hoje && dicaSalva) {
+    document.getElementById('robotTip').textContent = dicaSalva;
+    return;
+  }
+
+  const dicas = [
+    "Foque na consistência! Treinar 4x por semana de forma constante rende mais do que treinar 7x irregularmente.",
+    "Não pule o aquecimento – 5 a 8 minutos de mobilidade previnem 80% das lesões.",
+    "Hidrate-se: beba água antes, durante e depois do treino. Desidratação reduz performance em até 25%.",
+    "Progressão de carga é a chave da hipertrofia. Aumente peso ou repetições a cada 1-2 semanas.",
+    "Durma 7-9 horas. O crescimento muscular acontece principalmente durante o sono profundo.",
+    "Proteína em todas as refeições (1,6 a 2,2g por kg) acelera a recuperação e o ganho de massa.",
+    "Registre seus treinos. O que é medido é melhorado. Anote cargas e repetições sempre.",
+    "Descanse o músculo 48-72h antes de treinar o mesmo grupo novamente.",
+    "Coma carboidratos antes do treino para ter energia e depois para recuperar o glicogênio.",
+    "A respiração correta (expira no esforço) aumenta a força e protege a coluna.",
+    "Alongue após o treino, não antes. Mobilidade dinâmica no aquecimento é mais eficiente.",
+    "A consistência vence a intensidade. Melhor treinar médio todo dia do que pesado uma vez."
+  ];
+
+  const idx = new Date().getDate() % dicas.length;
+  const dica = dicas[idx];
+  document.getElementById('robotTip').textContent = dica;
+  localStorage.setItem('jlc_dica_dia', hoje);
+  localStorage.setItem('jlc_dica_texto', dica);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2300);
+}
+</script>
+</body>
+</html>
